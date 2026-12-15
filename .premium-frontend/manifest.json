@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "installations": {
+    "react-bits:count-up": {
+      "id": "react-bits:count-up",
+      "variant": "TS-CSS",
+      "revision": "d86fccbd477786f94ca7eb891fbe0ec039d3cd3b",
+      "sourceFingerprint": "7345f6e28bd3339ba4cc41328a80c3befa05ffb16898066f2bb28d1a43b6c3f0",
+      "files": [
+        {
+          "path": "src/components/react-bits/CountUp/CountUp.tsx",
+          "sha256": "abf8eef48056b0d2284d493421c4f2fb4f14edaf437696b956a30b5543759eaf"
+        },
+        {
+          "path": ".premium-frontend/licences/react-bits-d86fccbd477786f94ca7eb891fbe0ec039d3cd3b.md",
+          "sha256": "f4c33af6739191537738662d223b68d77bc226f4b57ea883e16481d8cc5c73c9"
+        }
+      ],
+      "licence": "https://github.com/DavidHDev/react-bits/blob/d86fccbd477786f94ca7eb891fbe0ec039d3cd3b/LICENSE.md"
+    },
+    "react-bits:squish-switch": {
+      "id": "react-bits:squish-switch",
+      "variant": "TS-CSS",
+      "revision": "d86fccbd477786f94ca7eb891fbe0ec039d3cd3b",
+      "sourceFingerprint": "145a6b89c1a993d78409a4f8a1eec88c5e60926b6bce609f2c3ba6be10fe38bf",
+      "files": [
+        {
+          "path": "src/components/react-bits/SquishSwitch/SquishSwitch.css",
+          "sha256": "c05d751d50995b2683ea005098c8459694e03a2c2a3d532f4ab545aac5d5dfcb"
+        },
+        {
+          "path": "src/components/react-bits/SquishSwitch/SquishSwitch.tsx",
+          "sha256": "e373bbd3e3a35d72e4253b82c4747f44ab983777c070acff467d51ea1721dfb1"
+        },
+        {
+          "path": ".premium-frontend/licences/react-bits-d86fccbd477786f94ca7eb891fbe0ec039d3cd3b.md",
+          "sha256": "f4c33af6739191537738662d223b68d77bc226f4b57ea883e16481d8cc5c73c9"
+        }
+      ],
+      "licence": "https://github.com/DavidHDev/react-bits/blob/d86fccbd477786f94ca7eb891fbe0ec039d3cd3b/LICENSE.md"
+    },
+    "react-bits:spring-check": {
+      "id": "react-bits:spring-check",
+      "variant": "TS-CSS",
+      "revision": "d86fccbd477786f94ca7eb891fbe0ec039d3cd3b",
+      "sourceFingerprint": "8e30aa7a7b6be140fa91371ff276eee020d88ad71f90957f32f7557255613c14",
+      "files": [
+        {
+          "path": "src/components/react-bits/SpringCheck/SpringCheck.css",
+          "sha256": "dc29047d805e99f439356880dda04240c1524693380059650e8188ce456c81c6"
+        },
+        {
+          "path": "src/components/react-bits/SpringCheck/SpringCheck.tsx",
+          "sha256": "600b13423a6f360486e2f2cc8b7c0a96524e5184efbbeb95a4bee2cdaecd0219"
+        },
+        {
+          "path": ".premium-frontend/licences/react-bits-d86fccbd477786f94ca7eb891fbe0ec039d3cd3b.md",
+          "sha256": "f4c33af6739191537738662d223b68d77bc226f4b57ea883e16481d8cc5c73c9"
+        }
+      ],
+      "licence": "https://github.com/DavidHDev/react-bits/blob/d86fccbd477786f94ca7eb891fbe0ec039d3cd3b/LICENSE.md"
+    }
+  }
+}
