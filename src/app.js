@@ -3,7 +3,7 @@ import {FROGS} from './frogs.js';
 const TEAM=['Nazim','Gabriel','Tieoulé','Basile','Thomas','Maia'];
 const PROJECTS=[
 {id:'iad',t:'AIAD'},
-{id:'iot-hw',g:'IoT',t:'Construction du matériel'},
+{id:'iot-hw',g:'IoT',t:'Construction de la solution'},
 {id:'iot-bc',g:'IoT',t:'Business case'},
 {id:'iot-recap',g:'IoT',t:'Fiche récap des données'},
 {id:'ga-ppt',g:'Génarchie',t:'PowerPoint'},
