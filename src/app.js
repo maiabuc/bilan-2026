@@ -32,8 +32,6 @@ const MFULL=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août',
 const MODELS=['Claude','ChatGPT','Gemini','Copilot','Mistral (Le Chat)','DeepSeek','Grok','Perplexity','Cursor / agent de code'];
 const TASKS=[['code','Code'],['redac','Rédaction'],['slides','Slides & visuels'],['archi','Archi & réflexion'],['recherche','Recherche'],['debug','Debug']];
 const QUAL=['Fiable','Créatif·ve','Rigoureux·se','Leader','Drôle','Calme sous pression','Bon·ne communicant·e','Pédagogue','Rapide','Curieux·se','Esprit d’équipe','Force de proposition','Organisé·e','Orateur·rice','Cerveau','Machine à livrer','Moteur d’ambiance','Sauveur·se de dernière minute'];
-const GITS=['un git push --force sur main','un commit « fix »','un merge conflict','un git blame sur sa propre ligne','un git stash oublié depuis 6 mois','un rebase qui tourne mal','un détached HEAD','un .gitignore oublié','un commit à 3 h du matin','une branche « test-final-v2 »','un git reset --hard sans prévenir','un mot de passe en clair dans le repo'];
-const PROFS=['Hervé','ffo','Robin','le prof de MOAE','le prof de MEPA','le prof d’ACCC','Christof','Hervé sous alcool','Christof en maillot du PSG'];
 const FROG=Object.fromEntries(FROGS.map(f=>[f.id,f]));
 const WI=[['focus','Focus & autonomie','Dispersé·e','Focus total'],['orga','Organisation','Chaotique','Carrée'],['stress','Gestion du stress','Je craque','Zen'],['anticip','Anticipation','Dernière minute','En avance']];
 const WG=[['comm','Communication','Floue','Fluide'],['tasks','Répartition des tâches','Déséquilibrée','Équitable'],['dead','Respect des deadlines','Toujours en retard','Toujours à l’heure'],['decide','Prise de décision','Lente','Rapide'],['mood','Ambiance','Tendue','Au top']];
@@ -68,7 +66,7 @@ function stepPct(i){
  if(i===1){const n=PROJECTS.filter(p=>{const d=S.projects[p.id];return d&&d.impact&&d.effort}).length;return Math.min(1,n/5)}
  if(i===2)return [...S.curve.m,...S.curve.c].filter(Boolean).length/22;
  if(i===3){const r=Object.values(S.ai.models).filter(Boolean).length;const b=Object.values(S.ai.best).filter(Boolean).length;return Math.min(1,(r?.5:0)+b/12+(S.ai.mvp?.2:0))}
- if(i===4){const n=S.peers.filter(p=>(p.q&&p.q.length)||p.again||p.plus||p.minus||p.fun||p.prof||p.frog||p.funCustom).length;return Math.min(1,n/Math.max(1,others().length))}
+ if(i===4){const n=S.peers.filter(p=>(p.q&&p.q.length)||p.again||p.plus||p.minus||p.frog).length;return Math.min(1,n/Math.max(1,others().length))}
  if(i===5){const n=[...Object.values(S.work.i),...Object.values(S.work.g)].filter(Boolean).length;return n/(WI.length+WG.length)}
  if(i===6)return Math.min(1,S.changes.length/2);
  if(i===7)return Object.values(S.fun).filter(Boolean).length/6;
@@ -146,10 +144,6 @@ function sEquipe(){const w=h('div',null,h('h1',null,'Tes coéquipiers'),h('p',{c
  if(!S.name){w.append(h('div',{class:'card'},'Choisis d’abord qui tu es dans l’onglet « Toi ».'));return w}
  others().forEach(n=>{const p=peerOf(n);w.append(h('div',{class:'card'},h('b',null,n),
   row('3 qualités','Jusqu’à 3 : une 4e remplace la plus ancienne',chips(QUAL,()=>p.q,v=>{p.q=p.q||[];const i=p.q.indexOf(v);if(i<0){p.q.push(v);if(p.q.length>3)p.q.shift()}else p.q.splice(i,1)},true)),
-  row('Si c’était…','Optionnel',h('div',{class:'duo'},
-   h('div',null,h('div',{class:'lab'},'un truc Git'),sel(GITS,()=>p.fun,v=>p.fun=v,'–')),
-   h('div',null,h('div',{class:'lab'},'un prof'),sel(PROFS,()=>p.prof,v=>p.prof=v,'–')),
-   txt(()=>p.funCustom,v=>p.funCustom=v,'Ou invente le tien (ex : un pain mou)'))),
   row('Si '+n+' était une grenouille, il / elle serait :','Clique sur une photo',frogPick(p)),
   row('Retravailler avec ?','',slider(()=>p.again,v=>p.again=v,'Plutôt non','Dès demain')),
   row('➕ Ce qui marchait','',txt(()=>p.plus,v=>p.plus=v,'Factuel, constructif',true)),
