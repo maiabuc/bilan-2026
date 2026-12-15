@@ -1,3 +1,4 @@
+import {FROGS} from './frogs.js';
 
 const TEAM=['Nazim','Gabriel','Tieoulé','Basile','Thomas','Maia'];
 const PROJECTS=[
@@ -33,7 +34,7 @@ const TASKS=[['code','Code'],['redac','Rédaction'],['slides','Slides & visuels'
 const QUAL=['Fiable','Créatif·ve','Rigoureux·se','Leader','Drôle','Calme sous pression','Bon·ne communicant·e','Pédagogue','Rapide','Curieux·se','Esprit d’équipe','Force de proposition','Organisé·e','Orateur·rice','Cerveau','Machine à livrer','Moteur d’ambiance','Sauveur·se de dernière minute'];
 const GITS=['un git push --force sur main','un commit « fix »','un merge conflict','un git blame sur sa propre ligne','un git stash oublié depuis 6 mois','un rebase qui tourne mal','un détached HEAD','un .gitignore oublié','un commit à 3 h du matin','une branche « test-final-v2 »','un git reset --hard sans prévenir','un mot de passe en clair dans le repo'];
 const PROFS=['Hervé','ffo','Robin','le prof de MOAE','le prof de MEPA','le prof d’ACCC','Christof','Hervé sous alcool','Christof en maillot du PSG'];
-const FROGS=['la grenouille qui crie bouche grande ouverte','la grenouille qui rit à deux','la grenouille debout sur ses bâtons, ventre à l’air','la grenouille à lunettes','la grenouille qui bronze sur un nénuphar','la grenouille commando camouflée','la grenouille motarde','la grenouille photographe','la grenouille cocktail entre copines','la grenouille au sourire de 32 dents','la grenouille penseur sur son rocher','la grenouille qui fait le pouce','la grenouille écrasée à plat ventre'];
+const FROG=Object.fromEntries(FROGS.map(f=>[f.id,f]));
 const WI=[['focus','Focus & autonomie','Dispersé·e','Focus total'],['orga','Organisation','Chaotique','Carrée'],['stress','Gestion du stress','Je craque','Zen'],['anticip','Anticipation','Dernière minute','En avance']];
 const WG=[['comm','Communication','Floue','Fluide'],['tasks','Répartition des tâches','Déséquilibrée','Équitable'],['dead','Respect des deadlines','Toujours en retard','Toujours à l’heure'],['decide','Prise de décision','Lente','Rapide'],['mood','Ambiance','Tendue','Au top']];
 const STEPS=['Toi','Projets','Rythme','IA','Équipe','Façon de travailler','Changements','Bonus','Ta carte'];
@@ -138,16 +139,18 @@ function sIA(){const w=h('div',null,h('h1',null,'Les IA de l’année'),h('p',{c
  const b=h('div',{class:'card'},h('div',{class:'grp',style:'margin-top:0'},'Le meilleur par usage'));TASKS.forEach(([k,l])=>b.append(row(l,'',sel(used(),()=>S.ai.best[k],v=>S.ai.best[k]=v,'–'))));
  b.append(row('🏆 MVP de l’année','',sel(used(),()=>S.ai.mvp,v=>S.ai.mvp=v)),row('📉 Plus grosse déception','',sel(used(),()=>S.ai.flop,v=>S.ai.flop=v)),row('Anecdote','Le plantage ou la perle de l’année',txt(()=>S.ai.bug,v=>S.ai.bug=v,'',true)));w.append(b);return w}
 
+function frogPick(p){const w=h('div',{class:'frogs'});const paint=()=>w.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.id===p.frog));
+ FROGS.forEach(f=>w.append(h('button',{type:'button',class:'frog','data-id':f.id,title:f.label,onclick(){p.frog=p.frog===f.id?'':f.id;paint();bump()}},h('img',{src:f.src,alt:f.label,loading:'lazy'}),h('span',null,f.label))));paint();return w}
 function peerOf(n){let p=S.peers.find(x=>x.name===n);if(!p){p={name:n};S.peers.push(p)}return p}
 function sEquipe(){const w=h('div',null,h('h1',null,'Tes coéquipiers'),h('p',{class:'sub'},'Retours lisibles uniquement par l’organisateur. Les textes sont optionnels.'));
  if(!S.name){w.append(h('div',{class:'card'},'Choisis d’abord qui tu es dans l’onglet « Toi ».'));return w}
  others().forEach(n=>{const p=peerOf(n);w.append(h('div',{class:'card'},h('b',null,n),
   row('3 qualités','Jusqu’à 3 : une 4e remplace la plus ancienne',chips(QUAL,()=>p.q,v=>{p.q=p.q||[];const i=p.q.indexOf(v);if(i<0){p.q.push(v);if(p.q.length>3)p.q.shift()}else p.q.splice(i,1)},true)),
-  row('Si c’était…','Choisis dans chaque liste, tout est optionnel',h('div',{class:'trio'},
+  row('Si c’était…','Optionnel',h('div',{class:'duo'},
    h('div',null,h('div',{class:'lab'},'un truc Git'),sel(GITS,()=>p.fun,v=>p.fun=v,'–')),
    h('div',null,h('div',{class:'lab'},'un prof'),sel(PROFS,()=>p.prof,v=>p.prof=v,'–')),
-   h('div',null,h('div',{class:'lab'},'une grenouille'),sel(FROGS,()=>p.frog,v=>p.frog=v,'–')),
    txt(()=>p.funCustom,v=>p.funCustom=v,'Ou invente le tien (ex : un pain mou)'))),
+  row('Si '+n+' était une grenouille, il / elle serait :','Clique sur une photo',frogPick(p)),
   row('Retravailler avec ?','',slider(()=>p.again,v=>p.again=v,'Plutôt non','Dès demain')),
   row('➕ Ce qui marchait','',txt(()=>p.plus,v=>p.plus=v,'Factuel, constructif',true)),
   row('➖ Ce qui a coincé','',txt(()=>p.minus,v=>p.minus=v,'Un comportement, pas une personne',true))))});return w}
@@ -250,7 +253,7 @@ async function dashboard(){const w=$('#view');w.replaceChildren(h('h1',null,'Ré
  wc.append(h('div',{class:'grp'},'Taille de groupe idéale'),tally(R.map(r=>r.work?.size)).map(([n,c])=>h('span',{class:'tag'},n+' ×'+c)));
  [['gWorks','Ce qui marche en groupe','good-t'],['gBlocks','Ce qui bloque','bad-t'],['iBest','Meilleures habitudes','good-t'],['iFix','À changer','bad-t']].forEach(([k,l,c])=>{const a=R.map(r=>r.work?.[k]).filter(Boolean);if(a.length)wc.append(h('div',{class:'grp'},l),a.map(t=>h('div',{class:c},t)))});w.append(wc);
  const ch2=R.flatMap(r=>r.changes||[]);w.append(h('div',{class:'card'},h('b',null,'Changements de l’année'),h('div',{class:'grp'},'👍 Les bons'),ch2.filter(c=>c.type==='good').map(c=>h('div',{class:'good-t'},c.text+(c.m!==''&&c.m!=null?' · '+MFULL[+c.m]:''))),h('div',{class:'grp'},'👎 Les mauvais'),ch2.filter(c=>c.type==='bad').map(c=>h('div',{class:'bad-t'},c.text+(c.m!==''&&c.m!=null?' · '+MFULL[+c.m]:'')))));
- const pm={};R.forEach(r=>(r.peers||[]).forEach(p=>{const k=p.name.trim().toLowerCase();(pm[k]=pm[k]||{name:p.name,b:[],f:[],a:[],plus:[],minus:[]});(p.q||[]).concat(p.badge?[p.badge]:[]).forEach(x=>pm[k].b.push(x));[['Git',p.fun],['Prof',p.prof],['Grenouille',p.frog],['Perso',p.funCustom]].forEach(([l,v])=>{if(v)pm[k].f.push(l+' : '+v)});if(p.again)pm[k].a.push(p.again);if(p.plus)pm[k].plus.push(p.plus);if(p.minus)pm[k].minus.push(p.minus)}));
+ const pm={};R.forEach(r=>(r.peers||[]).forEach(p=>{const k=p.name.trim().toLowerCase();(pm[k]=pm[k]||{name:p.name,b:[],f:[],a:[],plus:[],minus:[]});(p.q||[]).concat(p.badge?[p.badge]:[]).forEach(x=>pm[k].b.push(x));[['Git',p.fun],['Prof',p.prof],['Grenouille',(FROG[p.frog]||{}).label||p.frog],['Perso',p.funCustom]].forEach(([l,v])=>{if(v)pm[k].f.push(l+' : '+v)});if(p.again)pm[k].a.push(p.again);if(p.plus)pm[k].plus.push(p.plus);if(p.minus)pm[k].minus.push(p.minus)}));
  const pc=h('div',{class:'card'},h('b',null,'Apprentissages par membre'),h('p',{class:'note'},'Visible par toi uniquement.'));
  Object.values(pm).sort((a,b)=>b.a.length-a.a.length).forEach(p=>pc.append(h('div',{style:'margin:12px 0'},h('b',null,p.name),h('span',{class:'note'},' · envie de retravailler : '+f1(avg(p.a))+'/5 ('+p.a.length+')'),h('div',null,tally(p.b).map(([n,c])=>h('span',{class:'tag'},n+' ×'+c))),h('div',null,p.f.map(t=>h('span',{class:'tag'},'🎭 '+t))),p.plus.map(t=>h('div',{class:'good-t'},t)),p.minus.map(t=>h('div',{class:'bad-t'},t)))));w.append(pc);
  const F=R.map(r=>r.fun||{});w.append(h('div',{class:'card'},h('b',null,'Palmarès'),

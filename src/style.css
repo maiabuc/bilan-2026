@@ -80,6 +80,15 @@ svg.lc{user-select:none;-webkit-user-select:none}
 .locked .tabs,.locked .nav,.locked .xp{display:none}
 .linkbtn{border:0;background:none;color:var(--mut);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
 
-.trio{display:grid;gap:10px}
-.trio .lab{font-size:12px;font-weight:600;margin-bottom:4px;color:var(--mut)}
-@media(min-width:720px){.trio{grid-template-columns:repeat(3,1fr)}.trio>input,.trio>textarea{grid-column:1/-1}}
+.duo{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.duo .lab{font-size:12px;font-weight:600;margin-bottom:4px;color:var(--mut)}
+.duo>input,.duo>textarea{grid-column:1/-1}
+.frogs{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+.frog{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;border:2px solid var(--ink);background:var(--card);box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.frog img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;filter:grayscale(.55)}
+.frog span{font-size:11.5px;font-weight:600;line-height:1.25;padding:6px 7px}
+.frog:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.frog:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.frog.on{background:var(--acc);color:#fff;box-shadow:0 0 0 var(--ink);transform:translate(3px,3px)}
+.frog.on img{filter:none}
+@media(prefers-reduced-motion:reduce){.frog{transition:none}}
