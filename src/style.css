@@ -86,9 +86,10 @@ svg.lc{user-select:none;-webkit-user-select:none}
 .frogs{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
 .frog{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;border:2px solid var(--ink);background:var(--card);box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s}
 .frog img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;filter:grayscale(.55)}
-.frog span{font-size:11.5px;font-weight:600;line-height:1.25;padding:6px 7px}
 .frog:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
 .frog:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
 .frog.on{background:var(--acc);color:#fff;box-shadow:0 0 0 var(--ink);transform:translate(3px,3px)}
 .frog.on img{filter:none}
 @media(prefers-reduced-motion:reduce){.frog{transition:none}}
+.frog img{filter:none}.frog:not(.on) img{filter:grayscale(.5)}
+.frogrow{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.frogrow img{height:54px;border:2px solid var(--ink);border-radius:4px}
