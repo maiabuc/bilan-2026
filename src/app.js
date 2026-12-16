@@ -35,14 +35,14 @@ const QUAL=['Fiable','Créatif·ve','Rigoureux·se','Leader','Drôle','Calme sou
 const FROG=Object.fromEntries(FROGS.map(f=>[f.id,f]));
 const WI=[['focus','Focus & autonomie','Dispersé·e','Focus total'],['orga','Organisation','Chaotique','Carrée'],['stress','Gestion du stress','Je craque','Zen'],['anticip','Anticipation','Dernière minute','En avance']];
 const WG=[['comm','Communication','Floue','Fluide'],['tasks','Répartition des tâches','Déséquilibrée','Équitable'],['dead','Respect des deadlines','Toujours en retard','Toujours à l’heure'],['decide','Prise de décision','Lente','Rapide'],['mood','Ambiance','Tendue','Au top']];
-const CHG=[['orga','Orga d’origine'],['weekly','Weekly'],['forms','Forms'],['sessions','Sessions de travail'],['duo','Travail en duo'],['notion','Notion'],['onedrive','OneDrive'],['linear','Linear']];
-const TOPCHG=['Fin de session de travail','Teambuilding plus récurrent','Travail en duo','Weekly','Sessions de travail','Orga d’origine','Passage à Notion','Linear','Forms','OneDrive','Autre (précise en dessous)'];
+const IDEAS=[['Orga d’origine','Organisation'],['Sessions de travail','Organisation'],['Travail en duo','Organisation'],['Weekly','Rituel'],['Fin de session de travail','Rituel'],['Teambuilding plus récurrent','Rituel'],['Forms','Outil'],['Notion','Outil'],['OneDrive','Outil'],['Linear','Outil']];
+const CATS=['Organisation','Rituel','Outil','Autre'];
 const STEPS=['Toi','Projets','Rythme','IA','Équipe','Façon de travailler','Changements','Bonus','Ta carte'];
 const LEVELS=[[0,'Newbie'],[20,'Contributeur·rice'],[45,'Pilier'],[70,'Architecte'],[95,'Légende']];
 const LS='kpi-bilan-draft-v2';
 const RUSH=['','serein','tendu','nuit'],RUSHE={'':'Stress ?',serein:'😌 Serein',tendu:'😬 Tendu',nuit:'🧟 Nuit blanche'};
 
-const fresh=()=>({name:'',projects:{},curve:{m:Array(11).fill(0),c:Array(11).fill(0)},ai:{models:{},months:{},best:{},mvp:'',flop:'',bug:''},peers:[],work:{i:{},g:{},size:'',iBest:'',iFix:'',gWorks:'',gBlocks:''},changes:[],chg:{v:{},note:{},top:'',best:'',ideas:''},fun:{}});
+const fresh=()=>({name:'',projects:{},curve:{m:Array(11).fill(0),c:Array(11).fill(0)},ai:{models:{},months:{},best:{},mvp:'',flop:'',bug:''},peers:[],work:{i:{},g:{},size:'',iBest:'',iFix:'',gWorks:'',gBlocks:''},changes:[],fun:{}});
 let S=fresh();
 const fix=a=>Array.isArray(a)&&a.length===11?a:Array(11).fill(0);
 function merge(d){const b=fresh();return{...b,...d,ai:{...b.ai,...d.ai},work:{...b.work,...d.work},curve:{m:fix(d.curve?.m),c:fix(d.curve?.c)}}}
@@ -70,7 +70,7 @@ function stepPct(i){
  if(i===3){const r=Object.values(S.ai.models).filter(Boolean).length;const b=Object.values(S.ai.best).filter(Boolean).length;return Math.min(1,(r?.5:0)+b/12+(S.ai.mvp?.2:0))}
  if(i===4){const n=S.peers.filter(p=>(p.q&&p.q.length)||p.again||p.plus||p.minus||p.frog).length;return Math.min(1,n/Math.max(1,others().length))}
  if(i===5){const n=[...Object.values(S.work.i),...Object.values(S.work.g)].filter(Boolean).length;return n/(WI.length+WG.length)}
- if(i===6)return Math.min(1,Object.values(S.chg.v).filter(Boolean).length/5);
+ if(i===6)return Math.min(1,S.changes.length/2);
  if(i===7)return Object.values(S.fun).filter(Boolean).length/6;
  return 0}
 function totalPct(){let t=0;for(let i=0;i<8;i++)t+=stepPct(i);return Math.round(t/8*100)}
@@ -157,13 +157,15 @@ function sWork(){const w=h('div',null,h('h1',null,'Façon de travailler'),h('p',
  const g=h('div',{class:'card'},h('div',{class:'grp',style:'margin-top:0'},'Nous, en groupe'));WG.forEach(([k,l,lo,hi])=>g.append(row(l,'',slider(()=>S.work.g[k],v=>S.work.g[k]=v,lo,hi))));
  g.append(row('Taille idéale','',chips([{v:'solo',l:'Solo'},{v:'duo',l:'Binôme'},{v:'3-4',l:'3–4'},{v:'5+',l:'5 et +'}],()=>S.work.size,v=>S.work.size=v)),row('Ce qui marche','',txt(()=>S.work.gWorks,v=>S.work.gWorks=v,'',true)),row('Ce qui bloque','',txt(()=>S.work.gBlocks,v=>S.work.gBlocks=v,'',true)));w.append(a,g);return w}
 
-function sChange(){const w=h('div',null,h('h1',null,'Les changements'),h('p',{class:'sub'},'Voilà ce qu’on a mis en place cette année. Note chacun, ou laisse le curseur à « – » si tu n’as pas d’avis.'));
- const c=h('div',{class:'card'});
- CHG.forEach(([k,l])=>c.append(row(l,'',h('div',null,slider(()=>S.chg.v[k],v=>S.chg.v[k]=v,'Plutôt nul','Très utile'),h('div',{style:'height:6px'}),txt(()=>S.chg.note[k],v=>S.chg.note[k]=v,'Un mot, optionnel')))));
- w.append(c,h('div',{class:'card'},
-  row('Changements d’orga les plus marquants','Le seul qui t’a le plus marqué',sel(TOPCHG,()=>S.chg.top,v=>S.chg.top=v,'Choisis dans la liste')),
-  row('Pourquoi, et quelle intervention a aidé ?','Dans notre orga ou nos projets, qu’est-ce qui a vraiment aidé ?',txt(()=>S.chg.best,v=>S.chg.best=v,'',true)),
-  row('Tes idées','Ce qu’on devrait tester, garder ou arrêter',txt(()=>S.chg.ideas,v=>S.chg.ideas=v,'',true))));return w}
+function sChange(){const w=h('div',null,h('h1',null,'Les changements'),h('p',{class:'sub'},'Ce qu’on a modifié cette année. Clique sur une idée pour la pré-remplir, ou écris la tienne, puis dis si ça a aidé ou non.'));
+ const t=h('input',{type:'text',placeholder:'Ex : daily de 10 min, passage à Notion, répartition par rôles…'});
+ let cat='Organisation';const cs=h('select',null,CATS.map(c=>h('option',{value:c},c)));cs.addEventListener('change',()=>cat=cs.value);
+ const m=sel(MFULL.map((x,i)=>[String(i),x]),()=>'',()=>{},'Quand ?');
+ const add=type=>{const x=t.value.trim();if(!x)return;S.changes.push({type,text:x,cat,m:m.value});bump();rerender()};
+ const ideas=h('div',{class:'chips'},IDEAS.map(([l,c])=>h('button',{type:'button',class:'chip',onclick(){t.value=l;cat=c;cs.value=c;t.focus()}},l)));
+ w.append(h('div',{class:'card'},h('div',{class:'grp',style:'margin-top:0'},'Des idées'),ideas,h('div',{style:'height:10px'}),t,h('div',{style:'display:flex;gap:8px;margin-top:8px;flex-wrap:wrap'},h('div',{style:'width:150px'},cs),h('div',{style:'width:140px'},m),h('button',{class:'btn good',type:'button',onclick(){add('good')}},'👍 Bon changement'),h('button',{class:'btn bad',type:'button',onclick(){add('bad')}},'👎 Mauvais changement'))));
+ CATS.forEach(c=>{const l=S.changes.map((x,i)=>[x,i]).filter(([x])=>(x.cat||'Autre')===c);if(!l.length)return;
+  w.append(h('div',{class:'grp'},c),...l.map(([x,i])=>h('div',{class:'card',style:'display:flex;justify-content:space-between;gap:10px'},h('div',null,(x.type==='good'?'👍 ':'👎 ')+x.text,x.m!==''&&x.m!=null?h('span',{class:'note'},' · '+MFULL[+x.m]):null),h('button',{class:'x',type:'button',onclick(){S.changes.splice(i,1);bump();rerender()}},'✕'))))});return w}
 
 function sBonus(){const po=PROJECTS.map(p=>[p.id,PL[p.id]]);const w=h('div',null,h('h1',null,'Bonus'),h('p',{class:'sub'},'Pour finir en beauté.'));const F=S.fun;
  w.append(h('div',{class:'card'},row('L’année en un mot','',txt(()=>F.word,v=>F.word=v,'Un seul mot')),row('Note globale','',slider(()=>F.score,v=>F.score=v,'Dure','Top')),
@@ -250,14 +252,8 @@ async function dashboard(){const w=$('#view');w.replaceChildren(h('h1',null,'Ré
  const wc=h('div',{class:'card'},h('b',null,'Façon de travailler'),h('div',{class:'grp'},'Individuel'));WI.forEach(([k,l])=>wc.append(bar(l,avg(R.map(r=>r.work?.i?.[k]).filter(Boolean)),5)));wc.append(h('div',{class:'grp'},'Groupe'));WG.forEach(([k,l])=>wc.append(bar(l,avg(R.map(r=>r.work?.g?.[k]).filter(Boolean)),5)));
  wc.append(h('div',{class:'grp'},'Taille de groupe idéale'),tally(R.map(r=>r.work?.size)).map(([n,c])=>h('span',{class:'tag'},n+' ×'+c)));
  [['gWorks','Ce qui marche en groupe','good-t'],['gBlocks','Ce qui bloque','bad-t'],['iBest','Meilleures habitudes','good-t'],['iFix','À changer','bad-t']].forEach(([k,l,c])=>{const a=R.map(r=>r.work?.[k]).filter(Boolean);if(a.length)wc.append(h('div',{class:'grp'},l),a.map(t=>h('div',{class:c},t)))});w.append(wc);
- const chc=h('div',{class:'card'},h('b',null,'Changements de l’année'),h('p',{class:'note'},'Note moyenne sur 5, nombre d’avis entre parenthèses.'));
- CHG.forEach(([k,l])=>{const v=R.map(r=>+r.chg?.v?.[k]).filter(Boolean);chc.append(bar(l+' ('+v.length+')',avg(v),5));R.map(r=>r.chg?.note?.[k]).filter(Boolean).forEach(t=>chc.append(h('div',{class:'note',style:'margin:-4px 0 6px 12px'},'↳ '+t)))});
- const bst=R.map(r=>r.chg?.best).filter(Boolean),ide=R.map(r=>r.chg?.ideas).filter(Boolean);
- const tp=tally(R.map(r=>r.chg?.top));if(tp.length)chc.append(h('div',{class:'grp'},'Changement le plus marquant'),h('div',null,...tp.map(([n,c])=>h('span',{class:'tag'},n+' ×'+c))));
- if(bst.length)chc.append(h('div',{class:'grp'},'Ce qui a le mieux marché'),...bst.map(t=>h('div',{class:'good-t'},t)));
- if(ide.length)chc.append(h('div',{class:'grp'},'Idées'),...ide.map(t=>h('div',null,'💡 '+t)));
- const ch2=R.flatMap(r=>r.changes||[]);
- if(ch2.length)chc.append(h('div',{class:'grp'},'Anciens retours libres'),...ch2.map(c=>h('div',{class:c.type==='good'?'good-t':'bad-t'},c.text)));
+ const ch2=R.flatMap(r=>r.changes||[]);const chc=h('div',{class:'card'},h('b',null,'Changements de l’année'));
+ CATS.forEach(c=>{const l=ch2.filter(x=>(x.cat||'Autre')===c);if(!l.length)return;chc.append(h('div',{class:'grp'},c+' ('+l.length+')'),...l.map(x=>h('div',{class:x.type==='good'?'good-t':'bad-t'},(x.type==='good'?'👍 ':'👎 ')+x.text+(x.m!==''&&x.m!=null?' · '+MFULL[+x.m]:'')))) });
  w.append(chc);
  const pm={};R.forEach(r=>(r.peers||[]).forEach(p=>{const k=p.name.trim().toLowerCase();(pm[k]=pm[k]||{name:p.name,fr:[],b:[],f:[],a:[],plus:[],minus:[]});(p.q||[]).concat(p.badge?[p.badge]:[]).forEach(x=>pm[k].b.push(x));if(p.frog)pm[k].fr.push(p.frog);[['Git',p.fun],['Prof',p.prof],['Perso',p.funCustom]].forEach(([l,v])=>{if(v)pm[k].f.push(l+' : '+v)});if(p.again)pm[k].a.push(p.again);if(p.plus)pm[k].plus.push(p.plus);if(p.minus)pm[k].minus.push(p.minus)}));
  const pc=h('div',{class:'card'},h('b',null,'Apprentissages par membre'),h('p',{class:'note'},'Visible par toi uniquement.'));
