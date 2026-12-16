@@ -69,7 +69,7 @@ function stepPct(i){
  if(i===3){const r=Object.values(S.ai.models).filter(Boolean).length;const b=Object.values(S.ai.best).filter(Boolean).length;return Math.min(1,(r?.5:0)+b/12+(S.ai.mvp?.2:0))}
  if(i===4){const n=S.peers.filter(p=>(p.q&&p.q.length)||p.again||p.plus||p.minus||p.frog).length;return Math.min(1,n/Math.max(1,others().length))}
  if(i===5){const n=[...Object.values(S.work.i),...Object.values(S.work.g)].filter(Boolean).length;return n/(WI.length+WG.length)}
- if(i===6)return Math.min(1,Object.values(S.chgT).filter(x=>x&&x.v).length/3);
+ if(i===6)return Math.min(1,S.changes.length/3);
  if(i===7)return Object.values(S.fun).filter(Boolean).length/6;
  return 0}
 function totalPct(){let t=0;for(let i=0;i<8;i++)t+=stepPct(i);return Math.round(t/8*100)}
@@ -156,11 +156,18 @@ function sWork(){const w=h('div',null,h('h1',null,'Façon de travailler'),h('p',
  const g=h('div',{class:'card'},h('div',{class:'grp',style:'margin-top:0'},'Nous, en groupe'));WG.forEach(([k,l,lo,hi])=>g.append(row(l,'',slider(()=>S.work.g[k],v=>S.work.g[k]=v,lo,hi))));
  g.append(row('Taille idéale','',chips([{v:'solo',l:'Solo'},{v:'duo',l:'Binôme'},{v:'3-4',l:'3–4'},{v:'5+',l:'5 et +'}],()=>S.work.size,v=>S.work.size=v)),row('Ce qui marche','',txt(()=>S.work.gWorks,v=>S.work.gWorks=v,'',true)),row('Ce qui bloque','',txt(()=>S.work.gBlocks,v=>S.work.gBlocks=v,'',true)));w.append(a,g);return w}
 
-function sChange(){const w=h('div',null,h('h1',null,'Les changements'),h('p',{class:'sub'},'Pour chaque type de changement de l’année : bon ou mauvais, puis un mot sur le détail. Laisse vide ceux qui ne te disent rien.'));
- CHT.forEach(k=>{const e=S.chgT[k]=S.chgT[k]||{v:'',text:''};
-  const bg=h('button',{type:'button',class:'good',onclick(){e.v=e.v==='good'?'':'good';paint();bump()}},'👍 Bon changement'),bb=h('button',{type:'button',class:'bad',onclick(){e.v=e.v==='bad'?'':'bad';paint();bump()}},'👎 Mauvais changement');
-  const paint=()=>{bg.classList.toggle('on',e.v==='good');bb.classList.toggle('on',e.v==='bad')};paint();
-  w.append(h('div',{class:'card'},h('div',{class:'chgh'},h('b',null,k),h('div',{class:'seg'},bg,bb)),txt(()=>e.text,v=>e.text=v,'Le détail, ex : j’ai apprécié de limiter les horaires de travail après 14h',true)))});return w}
+let LASTCAT=CHT[0];
+function sChange(){const w=h('div',null,h('h1',null,'Les changements'),h('p',{class:'sub'},'Choisis un type, dis si le changement était bon ou mauvais, écris le détail, puis ajoute-le. Tu peux en ajouter autant que tu veux, dans tous les types.'));
+ let cat=LASTCAT,kind='';const cs=h('select',null,CHT.map(c=>h('option',{value:c},c)));cs.value=cat;cs.addEventListener('change',()=>{cat=cs.value;LASTCAT=cat});
+ const bg=h('button',{type:'button',class:'good'},'👍 Bon changement'),bb=h('button',{type:'button',class:'bad'},'👎 Mauvais changement');
+ const paint=()=>{bg.classList.toggle('on',kind==='good');bb.classList.toggle('on',kind==='bad')};
+ bg.onclick=()=>{kind=kind==='good'?'':'good';paint()};bb.onclick=()=>{kind=kind==='bad'?'':'bad';paint()};
+ const t=h('textarea',{placeholder:'Le détail, ex : j’ai apprécié de limiter les horaires de travail après 14h'});const err=h('p',{class:'err',style:'margin:6px 0 0'},'');
+ const add=()=>{const x=t.value.trim();if(!kind){err.textContent='Choisis bon ou mauvais changement.';return}if(!x){err.textContent='Écris un petit détail.';return}
+  S.changes.push({type:kind,text:x,cat});bump();rerender()};
+ w.append(h('div',{class:'card'},h('div',{class:'chgh'},h('div',{style:'min-width:200px;flex:1'},cs),h('div',{class:'seg'},bg,bb)),t,err,h('div',{style:'margin-top:10px'},h('button',{class:'btn',type:'button',onclick:add},'+ Ajouter ce changement'))));
+ CHT.forEach(c=>{const l=S.changes.map((x,i)=>[x,i]).filter(([x])=>(x.cat||'Autre')===c);if(!l.length)return;
+  w.append(h('div',{class:'grp'},c),...l.map(([x,i])=>h('div',{class:'card chgi '+(x.type==='good'?'g':'b')},h('div',null,(x.type==='good'?'👍 ':'👎 ')+x.text),h('button',{class:'x',type:'button','aria-label':'Supprimer',onclick(){S.changes.splice(i,1);bump();rerender()}},'✕'))))});return w}
 
 function sBonus(){const po=PROJECTS.map(p=>[p.id,PL[p.id]]);const w=h('div',null,h('h1',null,'Bonus'),h('p',{class:'sub'},'Pour finir en beauté.'));const F=S.fun;
  w.append(h('div',{class:'card'},row('L’année en un mot','',txt(()=>F.word,v=>F.word=v,'Un seul mot')),row('Note globale','',slider(()=>F.score,v=>F.score=v,'Dure','Top')),
@@ -248,9 +255,9 @@ async function dashboard(){const w=$('#view');w.replaceChildren(h('h1',null,'Ré
  wc.append(h('div',{class:'grp'},'Taille de groupe idéale'),tally(R.map(r=>r.work?.size)).map(([n,c])=>h('span',{class:'tag'},n+' ×'+c)));
  [['gWorks','Ce qui marche en groupe','good-t'],['gBlocks','Ce qui bloque','bad-t'],['iBest','Meilleures habitudes','good-t'],['iFix','À changer','bad-t']].forEach(([k,l,c])=>{const a=R.map(r=>r.work?.[k]).filter(Boolean);if(a.length)wc.append(h('div',{class:'grp'},l),a.map(t=>h('div',{class:c},t)))});w.append(wc);
  const chc=h('div',{class:'card'},h('b',null,'Changements de l’année'));
- CHT.forEach(k=>{const l=R.map(r=>r.chgT?.[k]).filter(x=>x&&x.v);if(!l.length)return;const g=l.filter(x=>x.v==='good').length,bd=l.length-g;
-  chc.append(h('div',{class:'grp'},k+' · 👍 '+g+' · 👎 '+bd),...l.filter(x=>x.text).map(x=>h('div',{class:x.v==='good'?'good-t':'bad-t'},(x.v==='good'?'👍 ':'👎 ')+x.text)))});
- const ch2=R.flatMap(r=>r.changes||[]);if(ch2.length)chc.append(h('div',{class:'grp'},'Anciens retours libres'),...ch2.map(c=>h('div',{class:c.type==='good'?'good-t':'bad-t'},c.text)));
+ const allc=R.flatMap(r=>[...(r.changes||[]).map(x=>({...x,cat:x.cat||'Autre'})),...Object.entries(r.chgT||{}).filter(([,x])=>x&&x.v).map(([k,x])=>({type:x.v,text:x.text||'',cat:k}))]);
+ CHT.forEach(k=>{const l=allc.filter(x=>x.cat===k);if(!l.length)return;const g=l.filter(x=>x.type==='good').length;
+  chc.append(h('div',{class:'grp'},k+' · 👍 '+g+' · 👎 '+(l.length-g)),...l.filter(x=>x.text).map(x=>h('div',{class:x.type==='good'?'good-t':'bad-t'},(x.type==='good'?'👍 ':'👎 ')+x.text)))});
  w.append(chc);
  const pm={};R.forEach(r=>(r.peers||[]).forEach(p=>{const k=p.name.trim().toLowerCase();(pm[k]=pm[k]||{name:p.name,fr:[],b:[],f:[],a:[],plus:[],minus:[]});(p.q||[]).concat(p.badge?[p.badge]:[]).forEach(x=>pm[k].b.push(x));if(p.frog)pm[k].fr.push(p.frog);[['Git',p.fun],['Prof',p.prof],['Perso',p.funCustom]].forEach(([l,v])=>{if(v)pm[k].f.push(l+' : '+v)});if(p.again)pm[k].a.push(p.again);if(p.plus)pm[k].plus.push(p.plus);if(p.minus)pm[k].minus.push(p.minus)}));
  const pc=h('div',{class:'card'},h('b',null,'Apprentissages par membre'),h('p',{class:'note'},'Visible par toi uniquement.'));

@@ -99,3 +99,4 @@ svg.lc{user-select:none;-webkit-user-select:none}
 .seg button{all:unset;cursor:pointer;box-sizing:border-box;border:2px solid var(--ink);background:var(--card);padding:6px 12px;border-radius:999px;font-weight:600;font-size:14px}
 .seg button:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
 .seg .good.on{background:var(--ok);color:#fff}.seg .bad.on{background:var(--bad);color:#fff}
+.chgi{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-top:8px}.chgi.g{border-left:6px solid var(--ok)}.chgi.b{border-left:6px solid var(--bad)}
