@@ -36,12 +36,13 @@ const FROG=Object.fromEntries(FROGS.map(f=>[f.id,f]));
 const WI=[['focus','Focus & autonomie','Dispersé·e','Focus total'],['orga','Organisation','Chaotique','Carrée'],['stress','Gestion du stress','Je craque','Zen'],['anticip','Anticipation','Dernière minute','En avance']];
 const WG=[['comm','Communication','Floue','Fluide'],['tasks','Répartition des tâches','Déséquilibrée','Équitable'],['dead','Respect des deadlines','Toujours en retard','Toujours à l’heure'],['decide','Prise de décision','Lente','Rapide'],['mood','Ambiance','Tendue','Au top']];
 const CHG=[['orga','Orga d’origine'],['weekly','Weekly'],['forms','Forms'],['sessions','Sessions de travail'],['duo','Travail en duo'],['notion','Notion'],['onedrive','OneDrive'],['linear','Linear']];
+const TOPCHG=['Fin de session de travail','Teambuilding plus récurrent','Travail en duo','Weekly','Sessions de travail','Orga d’origine','Passage à Notion','Linear','Forms','OneDrive','Autre (précise en dessous)'];
 const STEPS=['Toi','Projets','Rythme','IA','Équipe','Façon de travailler','Changements','Bonus','Ta carte'];
 const LEVELS=[[0,'Newbie'],[20,'Contributeur·rice'],[45,'Pilier'],[70,'Architecte'],[95,'Légende']];
 const LS='kpi-bilan-draft-v2';
 const RUSH=['','serein','tendu','nuit'],RUSHE={'':'Stress ?',serein:'😌 Serein',tendu:'😬 Tendu',nuit:'🧟 Nuit blanche'};
 
-const fresh=()=>({name:'',projects:{},curve:{m:Array(11).fill(0),c:Array(11).fill(0)},ai:{models:{},months:{},best:{},mvp:'',flop:'',bug:''},peers:[],work:{i:{},g:{},size:'',iBest:'',iFix:'',gWorks:'',gBlocks:''},changes:[],chg:{v:{},note:{},best:'',ideas:''},fun:{}});
+const fresh=()=>({name:'',projects:{},curve:{m:Array(11).fill(0),c:Array(11).fill(0)},ai:{models:{},months:{},best:{},mvp:'',flop:'',bug:''},peers:[],work:{i:{},g:{},size:'',iBest:'',iFix:'',gWorks:'',gBlocks:''},changes:[],chg:{v:{},note:{},top:'',best:'',ideas:''},fun:{}});
 let S=fresh();
 const fix=a=>Array.isArray(a)&&a.length===11?a:Array(11).fill(0);
 function merge(d){const b=fresh();return{...b,...d,ai:{...b.ai,...d.ai},work:{...b.work,...d.work},curve:{m:fix(d.curve?.m),c:fix(d.curve?.c)}}}
@@ -160,7 +161,8 @@ function sChange(){const w=h('div',null,h('h1',null,'Les changements'),h('p',{cl
  const c=h('div',{class:'card'});
  CHG.forEach(([k,l])=>c.append(row(l,'',h('div',null,slider(()=>S.chg.v[k],v=>S.chg.v[k]=v,'Plutôt nul','Très utile'),h('div',{style:'height:6px'}),txt(()=>S.chg.note[k],v=>S.chg.note[k]=v,'Un mot, optionnel')))));
  w.append(c,h('div',{class:'card'},
-  row('Le changement ou l’intervention qui a le mieux marché','Dans notre orga ou nos projets, qu’est-ce qui a vraiment aidé, et pourquoi ?',txt(()=>S.chg.best,v=>S.chg.best=v,'',true)),
+  row('Changements d’orga les plus marquants','Le seul qui t’a le plus marqué',sel(TOPCHG,()=>S.chg.top,v=>S.chg.top=v,'Choisis dans la liste')),
+  row('Pourquoi, et quelle intervention a aidé ?','Dans notre orga ou nos projets, qu’est-ce qui a vraiment aidé ?',txt(()=>S.chg.best,v=>S.chg.best=v,'',true)),
   row('Tes idées','Ce qu’on devrait tester, garder ou arrêter',txt(()=>S.chg.ideas,v=>S.chg.ideas=v,'',true))));return w}
 
 function sBonus(){const po=PROJECTS.map(p=>[p.id,PL[p.id]]);const w=h('div',null,h('h1',null,'Bonus'),h('p',{class:'sub'},'Pour finir en beauté.'));const F=S.fun;
@@ -251,6 +253,7 @@ async function dashboard(){const w=$('#view');w.replaceChildren(h('h1',null,'Ré
  const chc=h('div',{class:'card'},h('b',null,'Changements de l’année'),h('p',{class:'note'},'Note moyenne sur 5, nombre d’avis entre parenthèses.'));
  CHG.forEach(([k,l])=>{const v=R.map(r=>+r.chg?.v?.[k]).filter(Boolean);chc.append(bar(l+' ('+v.length+')',avg(v),5));R.map(r=>r.chg?.note?.[k]).filter(Boolean).forEach(t=>chc.append(h('div',{class:'note',style:'margin:-4px 0 6px 12px'},'↳ '+t)))});
  const bst=R.map(r=>r.chg?.best).filter(Boolean),ide=R.map(r=>r.chg?.ideas).filter(Boolean);
+ const tp=tally(R.map(r=>r.chg?.top));if(tp.length)chc.append(h('div',{class:'grp'},'Changement le plus marquant'),h('div',null,...tp.map(([n,c])=>h('span',{class:'tag'},n+' ×'+c))));
  if(bst.length)chc.append(h('div',{class:'grp'},'Ce qui a le mieux marché'),...bst.map(t=>h('div',{class:'good-t'},t)));
  if(ide.length)chc.append(h('div',{class:'grp'},'Idées'),...ide.map(t=>h('div',null,'💡 '+t)));
  const ch2=R.flatMap(r=>r.changes||[]);
